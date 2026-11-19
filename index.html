@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Study To-Do</title>
+<style>
+:root{--bg:rgba(247,245,240,.90);--ink:#20211e;--muted:#56574f;--line:rgba(150,145,132,.38);--accent:#7f9279;--soft:rgba(224,232,220,.92)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:transparent;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:8px}.widget{width:100%;max-width:310px;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid rgba(255,255,255,.68);border-radius:17px;padding:19px 16px 15px;box-shadow:0 8px 24px rgba(30,28,20,.07);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);scrollbar-width:thin;scrollbar-color:rgba(103,116,96,.5) transparent}
+.hidden{display:none!important}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.eyebrow{font-size:10px;letter-spacing:.17em;font-weight:750;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+h1{font-size:23px;letter-spacing:-.045em;margin:0;font-weight:700}.tag{font-size:9px;letter-spacing:.11em;font-weight:750;color:#4e6248;background:var(--soft);border-radius:999px;padding:7px 9px;white-space:nowrap;margin-top:2px}
+.edit-toggle{margin-top:11px;border:1px solid #b8c1b2;background:rgba(255,255,255,.48);color:#40513b;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:750;letter-spacing:.08em;cursor:pointer}
+.progress-area{margin:17px 0 14px}.progress-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}.progress-label{font-size:10px;color:#4d5048;letter-spacing:.12em;font-weight:800}.count{font-size:11px;color:#41433d;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.track{height:6px;border-radius:20px;background:#e1ded5;overflow:hidden}.fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .25s}
+.task{padding:13px 0 12px;border-top:1px solid var(--line)}.task-head{display:flex;align-items:flex-start;gap:10px}.check{appearance:none;flex:0 0 18px;width:18px;height:18px;border:1.5px solid #96988e;border-radius:5px;background:transparent;margin:1px 0 0;cursor:pointer;display:grid;place-items:center}.check:checked{background:var(--accent);border-color:var(--accent)}.check:checked:after{content:"✓";font-size:12px;color:white}
+.task-copy{min-width:0;flex:1}.task-title{font-size:14px;line-height:1.32;font-weight:650;overflow-wrap:anywhere}.task-subtitle{margin-top:3px;font-size:12px;line-height:1.35;color:#55574f;font-weight:550}.task.done .task-title,.task.done .task-subtitle{color:#85877e;text-decoration:line-through}
+.note{display:block;width:calc(100% - 28px);margin:7px 0 0 28px;border:0;border-bottom:1px solid transparent;outline:0;background:transparent;color:#44463f;font:12px/1.4 inherit;padding:4px 0 5px}.note::placeholder{color:#777970}.note:focus{border-bottom-color:#b8b5aa}
+.footer{border-top:1px solid var(--line);margin-top:3px;padding-top:12px;display:flex;justify-content:space-between;align-items:center}.footer span{color:#4f514a;font-size:10px;letter-spacing:.12em;font-weight:800}.percent{color:#4e6248!important;font-size:15px!important;letter-spacing:0!important}
+.editor{display:none;margin:9px 0 0 28px;gap:6px}.editing .editor{display:grid}.editor input{width:100%;min-width:0;border:1px solid #c7c8bf;border-radius:7px;background:rgba(255,255,255,.72);color:#252620;padding:6px 7px;font:12px inherit;outline:none}.remove{justify-self:start;border:0;background:transparent;color:#985f58;padding:2px 0;font-size:10px;cursor:pointer}
+.add-task{display:none;width:100%;margin-top:10px;padding:8px;border:1px dashed #9eaa98;border-radius:8px;background:rgba(255,255,255,.35);color:#43543e;font-weight:700;font-size:12px;cursor:pointer}.editing .add-task{display:block}.hint{display:none;color:#50534b;font-size:10px;margin:7px 0 0;line-height:1.4}.editing .hint{display:block}
+.welcome{padding:8px 0 5px}.welcome h2{font:600 19px Georgia,serif;margin:0 0 7px}.welcome p{font-size:12px;color:var(--muted);margin:0 0 13px}.name-input{width:100%;border:1px solid #c7c8bf;border-radius:8px;background:rgba(255,255,255,.65);padding:9px 10px;font:13px inherit;outline:none;color:var(--ink)}.start{margin-top:8px;width:100%;border:1px solid #b8c1b2;background:var(--soft);color:#40513b;border-radius:8px;padding:9px;font-size:11px;font-weight:750;letter-spacing:.06em;cursor:pointer}.status{font-size:10px;color:#985f58;min-height:14px;margin-top:7px}.userline{font-size:10px;color:var(--muted);margin-top:5px}.signout{border:0;background:transparent;color:#777970;font-size:10px;text-decoration:underline;cursor:pointer;padding:4px 0}
+@media(max-width:330px){.widget{padding:17px 14px}h1{font-size:21px}.task-title{font-size:13px}}
+</style></head>
+<body>
+<main class="widget" id="widget">
+ <section id="welcome" class="welcome">
+  <div class="eyebrow">Study partner access</div><h2>Welcome to your study space.</h2>
+  <p>Enter your name to open your personal to-do list.</p>
+  <form id="nameForm"><input class="name-input" id="displayName" maxlength="40" placeholder="Your name" autocomplete="nickname" required><button class="start" type="submit">START MY LIST</button></form>
+  <div id="welcomeStatus" class="status"></div>
+ </section>
+ <section id="todo" class="hidden">
+  <header class="top"><div><div class="eyebrow">Today's focus</div><h1>My Study To-Do</h1></div><div class="tag">STUDY MODE</div></header>
+  <div class="userline">Study partner: <strong id="userName"></strong> · <button class="signout" id="changeName" type="button">change name</button></div>
+  <button class="edit-toggle" id="editToggle" type="button">EDIT TASKS</button>
+  <p class="hint">Edit task names and subtitles. Add tasks or remove them. Notes save automatically.</p>
+  <section class="progress-area"><div class="progress-meta"><span class="progress-label">STUDY PROGRESS</span><span class="count" id="count">0 / 0 completed</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
+  <section id="tasks"></section>
+  <button class="add-task" id="addTask" type="button">＋ Add a task</button>
+  <footer class="footer"><span>SESSION COMPLETED</span><span class="percent" id="percent">0%</span></footer>
+  <div id="appStatus" class="status"></div>
+ </section>
+</main>
+<script>
+const SUPABASE_URL="https://eysvzwnvweyhtclunauj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_MXmuEzAXkQ-tZWte4uEkHg_PH3s7Ztf";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);let db,user,tasks=[],editing=false;
+function status(id,msg){$(id).textContent=msg||""}
+function showWelcome(){ $("welcome").classList.remove("hidden");$("todo").classList.add("hidden"); }
+function showTodo(){ $("welcome").classList.add("hidden");$("todo").classList.remove("hidden"); }
+async function init(){
+ if(SUPABASE_URL.includes("PASTE_")||SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")){status("welcomeStatus","Add your Supabase Project URL and Publishable Key in this HTML file.");return}
+ try{
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  let {data:{session},error}=await db.auth.getSession();if(error)throw error;
+  if(!session){const a=await db.auth.signInAnonymously();if(a.error)throw a.error;session=a.data.session}
+  user=session.user;
+  const p=await db.from("profiles").select("display_name").eq("user_id",user.id).maybeSingle();if(p.error)throw p.error;
+  if(p.data?.display_name){$("displayName").value=p.data.display_name;$("userName").textContent=p.data.display_name;showTodo();await loadTasks()}
+ }catch(e){status("welcomeStatus",e.message||"Could not connect. Check your settings.")}
+}
+$("nameForm").addEventListener("submit",async e=>{
+ e.preventDefault();const name=$("displayName").value.trim();if(!name)return;status("welcomeStatus","Saving…");
+ try{
+  const {error}=await db.from("profiles").upsert({user_id:user.id,display_name:name},{onConflict:"user_id"});if(error)throw error;
+  $("userName").textContent=name;status("welcomeStatus","");showTodo();await loadTasks();
+ }catch(err){status("welcomeStatus",err.message)}
+});
+$("changeName").addEventListener("click",()=>{ $("displayName").value=$("userName").textContent;showWelcome();status("welcomeStatus","Enter your updated display name.");});
+async function loadTasks(){
+ status("appStatus","Loading…");
+ const {data,error}=await db.from("todos").select("id,title,subtitle,note,is_done,position,created_at").eq("user_id",user.id).order("position",{ascending:true}).order("created_at",{ascending:true});
+ if(error){status("appStatus",error.message);return}tasks=(data||[]).map(t=>({...t}));render();status("appStatus","");
+}
+function progress(){
+ const done=tasks.filter(t=>t.is_done).length,total=tasks.length,pct=total?Math.round(done/total*100):0;
+ $("count").textContent=`${done} / ${total} completed`;$("fill").style.width=pct+"%";$("percent").textContent=pct+"%";
+}
+function render(){
+ const list=$("tasks");list.replaceChildren();
+ tasks.forEach((t,i)=>{
+  const row=document.createElement("div");row.className="task"+(t.is_done?" done":"");
+  const head=document.createElement("div");head.className="task-head";
+  const check=document.createElement("input");check.type="checkbox";check.className="check";check.checked=!!t.is_done;check.setAttribute("aria-label","Mark task complete");
+  check.addEventListener("change",()=>update(i,{is_done:check.checked}));
+  const copy=document.createElement("div");copy.className="task-copy";
+  const title=document.createElement("div");title.className="task-title";title.textContent=t.title||"Untitled task";
+  const sub=document.createElement("div");sub.className="task-subtitle";sub.textContent=t.subtitle||"";if(!t.subtitle)sub.style.display="none";
+  copy.append(title,sub);head.append(check,copy);row.append(head);
+  const note=document.createElement("input");note.className="note";note.placeholder="Notes / pages / details...";note.value=t.note||"";
+  note.addEventListener("change",()=>update(i,{note:note.value}));row.append(note);
+  const editor=document.createElement("div");editor.className="editor";
+  const ti=document.createElement("input");ti.value=t.title||"";ti.placeholder="Task name";ti.addEventListener("change",()=>update(i,{title:ti.value.trim()}));
+  const si=document.createElement("input");si.value=t.subtitle||"";si.placeholder="Subtitle (e.g. Flashcards · 1 Hour)";si.addEventListener("change",()=>update(i,{subtitle:si.value.trim()}));
+  const rm=document.createElement("button");rm.type="button";rm.className="remove";rm.textContent="Remove task";rm.addEventListener("click",()=>removeTask(t.id));
+  editor.append(ti,si,rm);row.append(editor);list.append(row);
+ });
+ progress();$("widget").classList.toggle("editing",editing);$("editToggle").textContent=editing?"DONE EDITING":"EDIT TASKS";
+}
+async function update(i,changes){
+ const old={...tasks[i]};Object.assign(tasks[i],changes);render();
+ const {error}=await db.from("todos").update(changes).eq("id",old.id).eq("user_id",user.id);
+ if(error){tasks[i]=old;render();status("appStatus",error.message)}
+}
+async function removeTask(id){
+ const old=tasks;tasks=tasks.filter(t=>t.id!==id);render();
+ const {error}=await db.from("todos").delete().eq("id",id).eq("user_id",user.id);
+ if(error){tasks=old;render();status("appStatus",error.message)}
+}
+$("editToggle").addEventListener("click",()=>{editing=!editing;render()});
+$("addTask").addEventListener("click",async()=>{
+ const {data,error}=await db.from("todos").insert({user_id:user.id,title:"New task",subtitle:"",note:"",position:tasks.length}).select("id,title,subtitle,note,is_done,position,created_at").single();
+ if(error){status("appStatus",error.message);return}tasks.push(data);editing=true;render();
+});
+init();
+</script></body></html>
